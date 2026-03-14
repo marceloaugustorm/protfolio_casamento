@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Harmonia — Música para Casamentos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    :root {
+      --gold: #C9A84C;
+      --gold-light: #E8D49A;
+      --gold-dark: #8B6914;
+      --black: #0A0A0A;
+      --off-white: #F5F0E8;
+      --warm-gray: #2A2520;
+      --text-muted: #9A8F80;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--black);
+      color: var(--off-white);
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--black); }
+    ::-webkit-scrollbar-thumb { background: var(--gold-dark); border-radius: 2px; }
+
+    /* ── NAVBAR ── */
+    .navbar-custom {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      padding: 1.5rem 3rem;
+      display: flex; align-items: center; justify-content: space-between;
+      background: linear-gradient(to bottom, rgba(10,10,10,0.95) 0%, transparent 100%);
+      transition: background 0.4s;
+    }
+    .navbar-custom.scrolled { background: rgba(10,10,10,0.98); border-bottom: 1px solid rgba(201,168,76,0.15); }
+
+    .nav-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem; font-weight: 300; letter-spacing: 0.2em;
+      color: var(--gold); text-decoration: none;
+      font-style: italic;
+    }
+    .nav-links { display: flex; gap: 2.5rem; list-style: none; }
+    .nav-links a {
+      color: var(--off-white); text-decoration: none;
+      font-size: 0.78rem; letter-spacing: 0.18em; text-transform: uppercase;
+      opacity: 0.75; transition: opacity 0.3s, color 0.3s;
+    }
+    .nav-links a:hover { opacity: 1; color: var(--gold); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; text-align: center; overflow: hidden;
+      padding: 0 1.5rem;
+    }
+
+    .hero-bg {
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 30% 50%, rgba(201,168,76,0.08) 0%, transparent 60%),
+                  radial-gradient(ellipse at 70% 20%, rgba(201,168,76,0.05) 0%, transparent 50%),
+                  linear-gradient(180deg, #0A0A0A 0%, #120F0A 50%, #0A0A0A 100%);
+    }
+
+    /* Decorative lines */
+    .hero-bg::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(201,168,76,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(201,168,76,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .hero-ornament {
+      position: relative;
+      font-size: 0.7rem; letter-spacing: 0.5em; text-transform: uppercase;
+      color: var(--gold); opacity: 0.8; margin-bottom: 1.5rem;
+      display: flex; align-items: center; gap: 1.5rem;
+      animation: fadeUp 1s ease 0.2s both;
+    }
+    .hero-ornament::before, .hero-ornament::after {
+      content: ''; width: 60px; height: 1px; background: var(--gold); opacity: 0.5;
+    }
+
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(4rem, 12vw, 9rem);
+      font-weight: 300; line-height: 0.9;
+      color: var(--off-white);
+      letter-spacing: 0.08em;
+      position: relative;
+      animation: fadeUp 1s ease 0.4s both;
+    }
+    .hero-title em {
+      font-style: italic; color: var(--gold);
+      display: block; font-size: 0.55em; letter-spacing: 0.25em;
+      margin-bottom: 0.2em;
+    }
+
+    .hero-subtitle {
+      font-size: 0.85rem; letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--text-muted); margin-top: 2rem;
+      animation: fadeUp 1s ease 0.6s both;
+    }
+
+    .hero-cta {
+      margin-top: 3.5rem;
+      display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+      animation: fadeUp 1s ease 0.8s both;
+    }
+
+    .btn-gold {
+      padding: 0.9rem 2.5rem;
+      background: transparent; border: 1px solid var(--gold);
+      color: var(--gold); font-family: 'Jost', sans-serif;
+      font-size: 0.75rem; letter-spacing: 0.25em; text-transform: uppercase;
+      cursor: pointer; text-decoration: none;
+      transition: background 0.3s, color 0.3s;
+      display: inline-block;
+    }
+    .btn-gold:hover { background: var(--gold); color: var(--black); }
+
+    .btn-ghost {
+      padding: 0.9rem 2.5rem;
+      background: transparent; border: 1px solid rgba(245,240,232,0.2);
+      color: var(--off-white); font-family: 'Jost', sans-serif;
+      font-size: 0.75rem; letter-spacing: 0.25em; text-transform: uppercase;
+      cursor: pointer; text-decoration: none;
+      transition: border-color 0.3s, color 0.3s;
+      display: inline-block;
+    }
+    .btn-ghost:hover { border-color: var(--off-white); }
+
+    .scroll-indicator {
+      position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+      animation: fadeUp 1s ease 1s both;
+    }
+    .scroll-indicator span {
+      font-size: 0.6rem; letter-spacing: 0.3em; text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .scroll-line {
+      width: 1px; height: 50px;
+      background: linear-gradient(to bottom, var(--gold), transparent);
+      animation: scrollPulse 2s ease infinite;
+    }
+
+    /* ── SECTION COMMON ── */
+    section { padding: 7rem 0; }
+
+    .section-tag {
+      font-size: 0.65rem; letter-spacing: 0.5em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 1rem;
+      display: flex; align-items: center; gap: 1rem;
+    }
+    .section-tag::before { content: ''; width: 30px; height: 1px; background: var(--gold); }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 300; line-height: 1.1;
+      color: var(--off-white);
+    }
+    .section-title em { font-style: italic; color: var(--gold); }
+
+    /* ── SOBRE ── */
+    .sobre-section { background: var(--warm-gray); }
+    .sobre-text { font-size: 1.1rem; line-height: 1.9; color: rgba(245,240,232,0.75); }
+    .sobre-stat {
+      text-align: center; padding: 2rem;
+      border: 1px solid rgba(201,168,76,0.2);
+    }
+    .sobre-stat .num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3.5rem; color: var(--gold); line-height: 1;
+    }
+    .sobre-stat .label { font-size: 0.7rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--text-muted); margin-top: 0.5rem; }
+
+    /* ── BAND CAROUSEL ── */
+    .band-section { background: var(--black); }
+
+    .carousel-wrapper {
+      position: relative;
+      max-width: 900px; margin: 0 auto;
+    }
+
+    .member-card {
+      display: flex; gap: 4rem; align-items: center;
+      padding: 3rem;
+      opacity: 0; transform: translateX(40px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      pointer-events: none; position: absolute; width: 100%;
+    }
+    .member-card.active {
+      opacity: 1; transform: translateX(0);
+      pointer-events: all; position: relative;
+    }
+    .member-card.exit-left { opacity: 0; transform: translateX(-40px); }
+
+    .member-photo-wrap {
+      flex-shrink: 0; width: 280px; height: 340px;
+      position: relative;
+    }
+    .member-photo-wrap::before {
+      content: ''; position: absolute;
+      top: 12px; left: 12px; right: -12px; bottom: -12px;
+      border: 1px solid rgba(201,168,76,0.3);
+    }
+    .member-photo {
+      width: 100%; height: 100%; object-fit: cover;
+      filter: grayscale(20%);
+    }
+    .member-photo-placeholder {
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, #1A1510 0%, #2A2015 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 1rem;
+    }
+    .member-photo-placeholder .icon {
+      font-size: 4rem; opacity: 0.3;
+    }
+    .member-photo-placeholder .hint {
+      font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--gold); opacity: 0.5;
+    }
+
+    .member-info { flex: 1; }
+    .member-role {
+      font-size: 0.65rem; letter-spacing: 0.4em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 0.75rem;
+    }
+    .member-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3rem; font-weight: 300; line-height: 1;
+      color: var(--off-white); margin-bottom: 1.5rem;
+    }
+    .member-bio { font-size: 0.95rem; line-height: 1.85; color: rgba(245,240,232,0.65); }
+
+    .member-divider {
+      width: 40px; height: 1px; background: var(--gold);
+      margin: 1.5rem 0;
+    }
+
+    .member-skills { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .skill-tag {
+      padding: 0.3rem 0.9rem;
+      border: 1px solid rgba(201,168,76,0.3);
+      font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--gold-light);
+    }
+
+    .carousel-controls {
+      display: flex; align-items: center; justify-content: center;
+      gap: 2rem; margin-top: 3rem;
+    }
+    .carousel-btn {
+      width: 54px; height: 54px;
+      background: transparent; border: 1px solid rgba(201,168,76,0.4);
+      color: var(--gold); font-size: 1.2rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.3s, border-color 0.3s;
+    }
+    .carousel-btn:hover { background: rgba(201,168,76,0.1); border-color: var(--gold); }
+
+    .carousel-counter {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem; color: var(--text-muted);
+    }
+    .carousel-counter span { color: var(--gold); }
+
+    .carousel-dots { display: flex; gap: 0.6rem; margin-left: 0.5rem; }
+    .dot {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: rgba(201,168,76,0.25); cursor: pointer;
+      transition: background 0.3s, transform 0.3s;
+    }
+    .dot.active { background: var(--gold); transform: scale(1.4); }
+
+    /* ── REPERTÓRIO ── */
+    .rep-section { background: var(--warm-gray); }
+    .rep-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1px; background: rgba(201,168,76,0.1); }
+    .rep-item {
+      background: var(--warm-gray);
+      padding: 2rem 1.5rem;
+      transition: background 0.3s;
+    }
+    .rep-item:hover { background: rgba(201,168,76,0.05); }
+    .rep-genre {
+      font-size: 0.6rem; letter-spacing: 0.4em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 0.5rem;
+    }
+    .rep-title { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 300; }
+
+    /* ── CONTATO ── */
+    .contato-section { background: var(--black); }
+    .contato-card {
+      border: 1px solid rgba(201,168,76,0.2);
+      padding: 3rem; text-align: center;
+      background: linear-gradient(135deg, rgba(201,168,76,0.03) 0%, transparent 60%);
+    }
+    .contato-field {
+      background: transparent; border: none; border-bottom: 1px solid rgba(245,240,232,0.2);
+      color: var(--off-white); font-family: 'Jost', sans-serif;
+      font-size: 0.9rem; padding: 0.75rem 0; width: 100%; outline: none;
+      margin-bottom: 1.5rem; transition: border-color 0.3s;
+    }
+    .contato-field::placeholder { color: var(--text-muted); letter-spacing: 0.1em; font-size: 0.8rem; }
+    .contato-field:focus { border-color: var(--gold); }
+    .contato-field textarea { resize: none; }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 3rem; text-align: center;
+      border-top: 1px solid rgba(201,168,76,0.1);
+    }
+    .footer-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem; font-style: italic; color: var(--gold); letter-spacing: 0.2em;
+    }
+    .footer-copy { font-size: 0.7rem; color: var(--text-muted); letter-spacing: 0.2em; margin-top: 1rem; }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes scrollPulse {
+      0%, 100% { opacity: 1; transform: scaleY(1); }
+      50%       { opacity: 0.3; transform: scaleY(0.6); }
+    }
+
+    .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .navbar-custom { padding: 1.2rem 1.5rem; }
+      .nav-links { display: none; }
+      .member-card { flex-direction: column; gap: 2rem; padding: 1.5rem; }
+      .member-photo-wrap { width: 100%; height: 260px; }
+      .member-name { font-size: 2.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar-custom" id="navbar">
+    <a href="#" class="nav-logo">Harmonia</a>
+    <ul class="nav-links">
+      <li><a href="#sobre">Sobre</a></li>
+      <li><a href="#banda">A Banda</a></li>
+      <li><a href="#repertorio">Repertório</a></li>
+      <li><a href="#contato">Contato</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="inicio">
+    <div class="hero-bg"></div>
+    <div style="position:relative; z-index:1;">
+      <div class="hero-ornament">Música para Momentos Únicos</div>
+      <h1 class="hero-title">
+        <em>Banda</em>
+        Harmonia
+      </h1>
+      <p class="hero-subtitle">Seu casamento merece a trilha sonora perfeita</p>
+      <div class="hero-cta">
+        <a href="#banda" class="btn-gold">Conheça a Banda</a>
+        <a href="#contato" class="btn-ghost">Solicitar Orçamento</a>
+      </div>
+    </div>
+    <div class="scroll-indicator">
+      <span>Rolar</span>
+      <div class="scroll-line"></div>
+    </div>
+  </section>
+
+  <!-- SOBRE -->
+  <section class="sobre-section" id="sobre">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6 reveal">
+          <div class="section-tag">Nossa História</div>
+          <h2 class="section-title mb-4">Música que toca<br/><em>a alma</em></h2>
+          <p class="sobre-text">
+            A Banda Harmonia nasceu da paixão por transformar momentos em memórias eternas. Com anos de experiência em casamentos por todo o Brasil, nossa missão é criar a atmosfera perfeita para o dia mais especial da sua vida.
+          </p>
+          <p class="sobre-text mt-3">
+            Combinamos versatilidade musical e sensibilidade artística para adaptar cada apresentação ao estilo único de cada casal. Do cerimonial à festa, estamos presentes em cada emoção.
+          </p>
+        </div>
+        <div class="col-lg-6">
+          <div class="row g-0 reveal">
+            <div class="col-4"><div class="sobre-stat"><div class="num">8+</div><div class="label">Anos de Experiência</div></div></div>
+            <div class="col-4"><div class="sobre-stat"><div class="num">100+</div><div class="label">Músicas no repertório</div></div></div>
+            <div class="col-4"><div class="sobre-stat"><div class="num">5</div><div class="label">Músicos Profissionais</div></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BAND CAROUSEL (React) -->
+  <section class="band-section" id="banda">
+    <div class="container">
+      <div class="row justify-content-center mb-5 reveal">
+        <div class="col-lg-8 text-center">
+          <div class="section-tag justify-content-center">Os Músicos</div>
+          <h2 class="section-title">Conheça <em>cada membro</em></h2>
+        </div>
+      </div>
+      <div id="band-carousel-root"></div>
+    </div>
+  </section>
+
+  <!-- REPERTÓRIO -->
+  <section class="rep-section" id="repertorio">
+    <div class="container">
+      <div class="row mb-5 reveal">
+        <div class="col-lg-6">
+          <div class="section-tag">O que tocamos</div>
+          <h2 class="section-title">Nosso <em>Repertório</em></h2>
+        </div>
+        <div class="col-lg-6 d-flex align-items-end">
+          <p style="color: var(--text-muted); font-size: 0.9rem; line-height: 1.8;">
+            Adaptamos nosso repertório para cada casal — do clássico ao contemporâneo, do MPB ao internacional.
+          </p>
+        </div>
+      </div>
+      <div class="rep-grid reveal">
+        <div class="rep-item"><div class="rep-genre">Cerimônia</div><div class="rep-title">Ousado Amor</div></div>
+        <div class="rep-item"><div class="rep-genre">Cerimônia</div><div class="rep-title">A Thousand Years</div></div>
+        <div class="rep-item"><div class="rep-genre">Louvor</div><div class="rep-title">Oceanos</div></div>
+        <div class="rep-item"><div class="rep-genre">Internacional</div><div class="rep-title">Can't Help Falling in Love</div></div>
+        <div class="rep-item"><div class="rep-genre">Romântico</div><div class="rep-title">Unchained Melody</div></div>
+        <div class="rep-item"><div class="rep-genre">Festa</div><div class="rep-title">Samba e Bossa Nova</div></div>
+        <div class="rep-item"><div class="rep-genre">Clássico</div><div class="rep-title">All of Me — John Legend</div></div>
+        <div class="rep-item"><div class="rep-genre">Personalizado</div><div class="rep-title">Sua música especial ✦</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTATO -->
+<section class="contato-section" id="contato">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-lg-7 reveal">
+        <div class="text-center mb-5">
+          <div class="section-tag justify-content-center">Vamos Conversar</div>
+          <h2 class="section-title">Reserve <em>sua data</em></h2>
+          <p class="mt-3" style="color: var(--text-muted); font-size:0.9rem;">
+            Fale diretamente com a gente pelo WhatsApp e tire todas as suas dúvidas.
+          </p>
+        </div>
+        <div class="contato-card text-center">
+          
+            <a href="https://wa.me/5511960736245?text=Olá!%20Gostaria%20de%20saber%20mais%20sobre%20a%20Banda%20Harmonia%20para%20o%20meu%20casamento." target="_blank" class="btn-gold" style="display: inline-flex; align-items: center; gap: 0.75rem; font-size: 0.85rem;">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+            </svg>
+              Chamar no WhatsApp
+            </a>
+          <p style="margin-top: 1.5rem; font-size: 0.7rem; letter-spacing: 0.2em; color: var(--text-muted);">
+            RESPOSTA RÁPIDA · SEG – SAB · 9H ÀS 20H
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">Harmonia</div>
+    <p class="footer-copy">© 2025 Banda Harmonia · Todos os direitos reservados</p>
+  </footer>
+
+  <!-- REACT CAROUSEL -->
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    const members = [
+      {
+        name: "Márcia Alves",
+        role: "Vocalista",
+        bio: "Com mais de 10 anos de palco, Márcia traz emoção e técnica a cada apresentação.Sua voz é inconfundível e já encantou centenas de casais em todo o Brasil.",
+        skills: ["Louvor", "MPB", "Pop"],
+        photo:"fotos/Vocalista.jpeg",
+        emoji: "🎤"
+      },
+      {
+        name: "João Paulo",
+        role: "Piano & Teclado",
+        bio: "Com mais de 7 anos de experiência em cerimônias e recepções, João é o maestro que conduz a trilha sonora do seu casamento. Seu repertório é vasto, do clássico ao contemporâneo, sempre com arranjos personalizados para cada casal.",
+        skills: ["Louvor", "Bossa Nova", "Pop", "Trilhas"],
+        photo:"fotos/Tecladista.jpeg",
+        emoji: "🎹"
+      },
+      {
+        name: "Marcelo Augusto",
+        role: "Guitarra",
+        bio: "Mestre das cordas, Marcelo tem um talento especial para criar atmosferas únicas. Seu estilo versátil se adapta perfeitamente a cada momento do casamento, do cerimonial à festa, garantindo uma experiência musical inesquecível.",
+        skills: ["Louvor", "Rock", "Groove"],
+        photo:"fotos/Guitarrista.jpeg",
+        emoji: "🎸"
+      },
+      {
+        name: "Claudemir Muchati",
+        role: "Baixo",
+        bio: "Claudemir é um músico versátil que domina o baixo com habilidade e paixão. Sua contribuição para a Harmonia é essencial, trazendo profundidade e ritmo a cada apresentação.",
+        skills: ["Baixo", "Corda", "Clássico", "Contemporâneo"],
+        photo:"fotos/Baixista.jpeg",
+        emoji: "🎸"
+      },
+      {
+        name: "Isac Alves",
+        role: "Bateria & Percussão",
+        bio: "Isac é o coração rítmico da Harmonia. Com sensibilidade para cada momento — do silêncio do cerimonial à festa — ele conduz o groove com precisão e muito feeling.",
+        skills: ["Bateria", "Percussão", "Cajón", "Pandeiro"],
+        photo:"fotos/Baterista.jpeg",
+        emoji: "🥁"
+      }
+    ];
+
+    function BandCarousel() {
+      const [current, setCurrent] = useState(0);
+      const [direction, setDirection] = useState(null);
+      const [animating, setAnimating] = useState(false);
+
+      const go = (dir) => {
+        if (animating) return;
+        setAnimating(true);
+        setDirection(dir);
+        setTimeout(() => {
+          setCurrent(prev => dir === 'next'
+            ? (prev + 1) % members.length
+            : (prev - 1 + members.length) % members.length
+          );
+          setDirection(null);
+          setAnimating(false);
+        }, 350);
+      };
+
+      const m = members[current];
+
+      return (
+        <div className="carousel-wrapper">
+          <div style={{ position: 'relative', minHeight: '380px' }}>
+            <div
+              className={`member-card active`}
+              style={{
+                opacity: animating ? 0 : 1,
+                transform: animating
+                  ? `translateX(${direction === 'next' ? '-40px' : '40px'})`
+                  : 'translateX(0)',
+                transition: 'opacity 0.35s ease, transform 0.35s ease',
+              }}
+            >
+              {/* Photo */}
+              <div className="member-photo-wrap">
+    {m.photo
+    ? <img src={m.photo} className="member-photo" alt={m.name} />
+    : <div className="member-photo-placeholder">
+        <div className="icon">{m.emoji}</div>
+        <div className="hint">Adicionar foto</div>
+      </div>
+  }
+</div>
+
+              {/* Info */}
+              <div className="member-info">
+                <div className="member-role">{m.role}</div>
+                <h3 className="member-name">{m.name}</h3>
+                <div className="member-divider"></div>
+                <p className="member-bio">{m.bio}</p>
+                <div className="member-skills mt-3">
+                  {m.skills.map(s => <span key={s} className="skill-tag">{s}</span>)}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Controls */}
+          <div className="carousel-controls">
+            <button className="carousel-btn" onClick={() => go('prev')} aria-label="Anterior">
+              ←
+            </button>
+            <div className="d-flex align-items-center gap-3">
+              <span className="carousel-counter">
+                <span>{String(current + 1).padStart(2, '0')}</span> / {String(members.length).padStart(2, '0')}
+              </span>
+              <div className="carousel-dots">
+                {members.map((_, i) => (
+                  <div
+                    key={i}
+                    className={`dot ${i === current ? 'active' : ''}`}
+                    onClick={() => {
+                      if (i === current) return;
+                      setDirection(i > current ? 'next' : 'prev');
+                      setAnimating(true);
+                      setTimeout(() => { setCurrent(i); setDirection(null); setAnimating(false); }, 350);
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+            <button className="carousel-btn" onClick={() => go('next')} aria-label="Próximo">
+              →
+            </button>
+          </div>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('band-carousel-root'));
+    root.render(<BandCarousel />);
+  </script>
+
+  <!-- SCROLL EFFECTS -->
+  <script>
+    // Navbar scroll
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+      navbar.classList.toggle('scrolled', window.scrollY > 60);
+    });
+
+    // Reveal on scroll
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+    }, { threshold: 0.12 });
+    reveals.forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
